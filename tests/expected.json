@@ -17,12 +17,86 @@
   ],
   "species_detections": [
     {
-      "species": "reeves_muntjac",
+      "species": "lepus_sinensis",
+      "independent_photos": "24"
+    },
+    {
+      "species": "martes_flavigula",
+      "independent_photos": "49"
+    },
+    {
+      "species": "mustela_sibirica",
+      "independent_photos": "4"
+    },
+    {
+      "species": "meles_meles",
+      "independent_photos": "6"
+    },
+    {
+      "species": "arctonyx_collaris",
+      "independent_photos": "377"
+    },
+    {
+      "species": "paguma_larvata",
+      "independent_photos": "515"
+    },
+    {
+      "species": "urva_urva",
+      "independent_photos": "19"
+    },
+    {
+      "species": "sus_scrofa",
+      "independent_photos": "1420"
+    },
+    {
+      "species": "muntiacus_reevesi",
       "independent_photos": "3480"
     },
     {
-      "species": "wild_boar",
-      "independent_photos": "1420"
+      "species": "muntiacus_crinifrons",
+      "independent_photos": "318"
+    },
+    {
+      "species": "capricornis_sumatraensis",
+      "independent_photos": "113"
+    },
+    {
+      "species": "macaca_mulatta",
+      "independent_photos": "5"
+    },
+    {
+      "species": "macaca_thibetana",
+      "independent_photos": "797"
+    },
+    {
+      "species": "callosciurus_erythraeus",
+      "independent_photos": "1"
+    },
+    {
+      "species": "hystrix_brachyura",
+      "independent_photos": "497"
+    }
+  ],
+  "richness_estimate": [
+    {
+      "metric": "species_richness",
+      "value": "15"
+    },
+    {
+      "metric": "singletons",
+      "value": "1"
+    },
+    {
+      "metric": "doubletons",
+      "value": "0"
+    },
+    {
+      "metric": "chao1_richness",
+      "value": "15.000"
+    },
+    {
+      "metric": "sampling_completeness",
+      "value": "1.000"
     }
   ],
   "source_citation": [

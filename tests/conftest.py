@@ -1,7 +1,7 @@
 """Shared fixtures for the camtrap-diversity literature-extraction verifier.
 
 The published PDF is staged from the verifier image into /app/data/reference,
-the submitted /app/solve.py is run as an unprivileged user, and the three
+the submitted /app/solve.py is run as an unprivileged user, and the four
 output tables are read from /app/output. No model or network is involved.
 """
 import os

@@ -1,8 +1,9 @@
-"""Graded checks for the camtrap-diversity literature-extraction task.
+"""Graded checks for the camtrap-diversity literature audit task.
 
 The submitted /app/solve.py is run once as an unprivileged user against the
 staged paper. Each output table is then checked against values transcribed
-from that paper: exact keys and strings, with a 1e-4 tolerance on decimals.
+from that paper and the richness figures derived from its detection counts:
+exact keys and strings, with a 1e-4 tolerance on decimals.
 """
 import csv
 import json
@@ -16,16 +17,19 @@ TOL = 1e-4
 TABLES = {
     "altitude_diversity": ["altitude_zone", "cameras", "shannon_weiner", "pielou", "simpson"],
     "species_detections": ["species", "independent_photos"],
+    "richness_estimate": ["metric", "value"],
     "source_citation": ["field", "value"],
 }
 NUMERIC = {
     "altitude_diversity": {"cameras", "shannon_weiner", "pielou", "simpson"},
     "species_detections": {"independent_photos"},
+    "richness_estimate": {"value"},
     "source_citation": set(),
 }
 KEYS = {
     "altitude_diversity": "altitude_zone",
     "species_detections": "species",
+    "richness_estimate": "metric",
     "source_citation": "field",
 }
 
@@ -83,6 +87,10 @@ def test_altitude_diversity(outputs, expected):
 
 def test_species_detections(outputs, expected):
     check_rows("species_detections", outputs["species_detections"], expected["species_detections"])
+
+
+def test_richness_estimate(outputs, expected):
+    check_rows("richness_estimate", outputs["richness_estimate"], expected["richness_estimate"])
 
 
 def test_source_citation(outputs, expected):
