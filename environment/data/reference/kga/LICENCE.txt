@@ -1,0 +1,6 @@
+Snapshot Kgalagadi camera-trap images and annotations
+Copyright the Snapshot Safari contributors.
+
+Distributed through the Labeled Information Library of Alexandria: Biology and Conservation (LILA BC) at https://lila.science/datasets/snapshot-kgalagadi under the Community Data License Agreement - Permissive, Version 1.0 (CDLA-Permissive-1.0), https://cdla.dev/permissive-1-0/ .
+
+The photographs in this task are a subset of the published corpus, resized to a maximum width of 640 pixels and re-encoded as JPEG at quality 82. The annotations are a transcription of the published image and sequence records for the same subset. No content was relabelled.

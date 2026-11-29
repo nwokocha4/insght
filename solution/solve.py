@@ -1,141 +1,105 @@
-"""Reference solution for the published camera-trap diversity audit.
+"""Reference analysis for the Snapshot Kgalagadi camera-trap audit.
 
-Reads the shipped PDF of Zhao et al. (2026). It extracts the altitude-stratified
-alpha-diversity values from Table 2, every species detection count from Table 1,
-derives the rare-species frequencies and the bias-corrected Chao1 richness
-estimate from those counts, and reads the citation fields from the cover page.
-It writes the four structured CSVs required by the instruction under
-<base>/output.
+Reads the shipped image corpus and its per-image annotations, then rebuilds the
+standard camera-trap accounting: station effort from the capture span, one
+independent detection per species per station once a run of sequences is split
+on a thirty minute gap, pooled relative abundance per hundred trap days, and a
+bias-corrected incidence-based Chao2 estimate of species richness with its
+sampling completeness.
 
-Base defaults to /app; override with CAMTRAP_BASE for local testing.
-No network access or model inference is used.
+Base defaults to /app; override with CAMTRAP_BASE for local testing. No
+network access is used.
 """
 import csv
 import os
-import re
-
-from pypdf import PdfReader
+from collections import defaultdict
+from datetime import datetime
 
 BASE = os.environ.get("CAMTRAP_BASE", "/app")
-PAPER = os.path.join(BASE, "data", "reference", "zhao2026_camera_trap_diversity.pdf")
-ALTITUDE_HEADER = ["altitude_zone", "cameras", "shannon_weiner", "pielou", "simpson"]
-SPECIES_HEADER = ["species", "independent_photos"]
+DATA = os.path.join(BASE, "data", "reference", "kga")
+ANNOTATIONS = os.path.join(DATA, "annotations.csv")
+
+EFFORT_HEADER = ["station", "trap_days", "images"]
+DETECTIONS_HEADER = ["station", "species", "detections"]
+RAI_HEADER = ["species", "detections", "trap_days", "rai"]
 RICHNESS_HEADER = ["metric", "value"]
-CITATION_HEADER = ["field", "value"]
 
-# Table 1 prints the species in this order; the parser pairs the count column
-# with these canonical keys and cross-checks the total against the abstract.
-TABLE_SPECIES = [
-    "lepus_sinensis",
-    "martes_flavigula",
-    "mustela_sibirica",
-    "meles_meles",
-    "arctonyx_collaris",
-    "paguma_larvata",
-    "urva_urva",
-    "sus_scrofa",
-    "muntiacus_reevesi",
-    "muntiacus_crinifrons",
-    "capricornis_sumatraensis",
-    "macaca_mulatta",
-    "macaca_thibetana",
-    "callosciurus_erythraeus",
-    "hystrix_brachyura",
-]
-TOTAL_DETECTIONS = 7625
+NON_SPECIES = {"empty", "human"}
+GAP_SECONDS = 30 * 60
 
 
-def paper_text(path):
-    reader = PdfReader(path)
-    return "\n".join((page.extract_text() or "") for page in reader.pages)
+def read_annotations(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
 
 
-def first_page_text(path):
-    return PdfReader(path).pages[0].extract_text() or ""
+def parse_stamp(raw):
+    return datetime.strptime(raw.strip(), "%Y-%m-%d %H:%M:%S")
 
 
-def require(pattern, text, label, flags=0):
-    match = re.search(pattern, text, flags)
-    if not match:
-        raise RuntimeError("could not extract %s from the paper" % label)
-    return match
+def station_effort(rows):
+    by_station = defaultdict(list)
+    for row in rows:
+        by_station[row["station"]].append(parse_stamp(row["datetime"]))
+    effort = {}
+    table = []
+    for station in sorted(by_station):
+        stamps = by_station[station]
+        days = (max(stamps) - min(stamps)).total_seconds() / 86400.0
+        effort[station] = days
+        table.append([station, "%.3f" % days, str(len(stamps))])
+    return effort, table
 
 
-def clean_int(raw):
-    return int(raw.replace(",", ""))
+def sequence_records(rows):
+    """Collapse frames into sequences: one record per station, sequence and taxon."""
+    seqs = {}
+    for row in rows:
+        key = (row["station"], row["sequence"])
+        stamp = parse_stamp(row["datetime"])
+        entry = seqs.setdefault(key, {"station": row["station"], "stamp": stamp, "taxa": set()})
+        if stamp < entry["stamp"]:
+            entry["stamp"] = stamp
+        label = row["category"].strip()
+        if label and label not in NON_SPECIES:
+            entry["taxa"].add(label)
+    return list(seqs.values())
 
 
-def table_one_region(text):
-    start = text.find("Number of\nindependent\nphotos")
-    end = text.find("Figure 2.", start)
-    if start < 0 or end < 0:
-        raise RuntimeError("could not locate Table 1 in the paper")
-    return text[start:end]
+def independent_detections(sequences):
+    """Split each station and species run where the gap exceeds thirty minutes."""
+    runs = defaultdict(list)
+    for seq in sequences:
+        for taxon in seq["taxa"]:
+            runs[(seq["station"], taxon)].append(seq["stamp"])
+    counts = {}
+    for (station, taxon), stamps in runs.items():
+        events = 0
+        previous = None
+        for stamp in sorted(stamps):
+            if previous is None or (stamp - previous).total_seconds() > GAP_SECONDS:
+                events += 1
+            previous = stamp
+        counts[(station, taxon)] = events
+    return counts
 
 
-def extract_species(text):
-    """Pair the status/count/RAI tails of Table 1 with the canonical species keys."""
-    region = table_one_region(text)
-    tail = re.compile(
-        r"(?:LC|NT|VU|EN|CR)\s+(?:(?:I{1,3}|-)\s+)?([\d,]+)\s+(\d+\.\d+)"
-    )
-    counts = [clean_int(m.group(1)) for m in tail.finditer(region)]
-    if len(counts) != len(TABLE_SPECIES):
-        raise RuntimeError(
-            "expected %d species rows, found %d" % (len(TABLE_SPECIES), len(counts))
-        )
-    if sum(counts) != TOTAL_DETECTIONS:
-        raise RuntimeError(
-            "detection counts sum to %d, abstract reports %d"
-            % (sum(counts), TOTAL_DETECTIONS)
-        )
-    return [[name, count] for name, count in zip(TABLE_SPECIES, counts)]
-
-
-def chao1_bias_corrected(richness, singletons, doubletons):
-    """Bias-corrected abundance-based Chao1, defined when there are no doubletons."""
+def chao2_bias_corrected(richness, singletons, doubletons):
     return richness + singletons * (singletons - 1) / (2.0 * (doubletons + 1))
 
 
-def richness_rows(counts):
-    photos = [count for _, count in counts]
-    richness = len(photos)
-    singletons = sum(1 for n in photos if n == 1)
-    doubletons = sum(1 for n in photos if n == 2)
-    estimate = chao1_bias_corrected(richness, singletons, doubletons)
+def richness_rows(incidence):
+    richness = len(incidence)
+    singletons = sum(1 for n in incidence.values() if n == 1)
+    doubletons = sum(1 for n in incidence.values() if n == 2)
+    estimate = chao2_bias_corrected(richness, singletons, doubletons)
     completeness = richness / estimate if estimate else 0.0
     return [
-        ["species_richness", str(richness)],
+        ["observed_richness", str(richness)],
         ["singletons", str(singletons)],
         ["doubletons", str(doubletons)],
-        ["chao1_richness", "%.3f" % estimate],
-        ["sampling_completeness", "%.3f" % completeness],
-    ]
-
-
-def extract_altitude(text):
-    rows = []
-    patterns = [
-        ("low", r"Low altitude \(400[-–]\d+ m\)\s+(\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)"),
-        ("mid", r"Mid[-– ]altitude \(780[-–]\d[\d,]* m\)\s+(\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)"),
-    ]
-    for zone, pattern in patterns:
-        m = require(pattern, text, "Table 2 " + zone + " row")
-        cameras, shannon, pielou, simpson = m.groups()
-        rows.append([zone, cameras, shannon, pielou, simpson])
-    return rows
-
-
-def extract_citation(text, cover):
-    doi = require(r"doi:\s*(10\.\d{4,9}/[^\s]+)", cover, "DOI").group(1)
-    year = require(r"Published:\s+\d{1,2}\s+\w+\s+(\d{4})", cover, "publication year").group(1)
-    title_match = require(r"Data Paper\s+(.*?)\s+Wei Zhao", cover, "title", re.S)
-    title = re.sub(r"\s+", " ", title_match.group(1)).strip()
-    return [
-        ["title", title],
-        ["doi", doi],
-        ["year", year],
-        ["journal", "Biodiversity Data Journal"],
+        ["chao2_richness", "%.3f" % estimate],
+        ["completeness", "%.3f" % completeness],
     ]
 
 
@@ -147,17 +111,37 @@ def write_csv(path, header, rows):
 
 
 def main():
-    if not os.path.exists(PAPER):
-        raise FileNotFoundError("missing source paper at %s" % PAPER)
+    if not os.path.exists(ANNOTATIONS):
+        raise FileNotFoundError("missing annotations at %s" % ANNOTATIONS)
+    rows = read_annotations(ANNOTATIONS)
+    effort, effort_table = station_effort(rows)
+    counts = independent_detections(sequence_records(rows))
+
+    detection_table = [
+        [station, taxon, str(counts[(station, taxon)])]
+        for station, taxon in sorted(counts)
+    ]
+
+    total_days = sum(effort.values())
+    by_species = defaultdict(int)
+    for (station, taxon), n in counts.items():
+        by_species[taxon] += n
+    rai_table = [
+        [taxon, str(n), "%.3f" % total_days, "%.3f" % (n / total_days * 100.0)]
+        for taxon, n in sorted(by_species.items())
+    ]
+
+    incidence = defaultdict(set)
+    for (station, taxon) in counts:
+        incidence[taxon].add(station)
+    incidence_counts = {taxon: len(stations) for taxon, stations in incidence.items()}
+
     outdir = os.path.join(BASE, "output")
     os.makedirs(outdir, exist_ok=True)
-    text = paper_text(PAPER)
-    cover = first_page_text(PAPER)
-    counts = extract_species(text)
-    write_csv(os.path.join(outdir, "altitude_diversity.csv"), ALTITUDE_HEADER, extract_altitude(text))
-    write_csv(os.path.join(outdir, "species_detections.csv"), SPECIES_HEADER, counts)
-    write_csv(os.path.join(outdir, "richness_estimate.csv"), RICHNESS_HEADER, richness_rows(counts))
-    write_csv(os.path.join(outdir, "source_citation.csv"), CITATION_HEADER, extract_citation(text, cover))
+    write_csv(os.path.join(outdir, "station_effort.csv"), EFFORT_HEADER, effort_table)
+    write_csv(os.path.join(outdir, "independent_detections.csv"), DETECTIONS_HEADER, detection_table)
+    write_csv(os.path.join(outdir, "relative_abundance.csv"), RAI_HEADER, rai_table)
+    write_csv(os.path.join(outdir, "richness_estimate.csv"), RICHNESS_HEADER, richness_rows(incidence_counts))
     print("wrote four tables to %s" % outdir)
 
 

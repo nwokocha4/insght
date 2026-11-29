@@ -3,16 +3,16 @@ artifacts = ["/app/solve.py"]
 
 [task]
 name = "insight/camtrap-diversity"
-description = "Audit a published camera-trap mammal survey: recover its species detection and altitude diversity tables, derive a bias-corrected Chao1 richness estimate from the rare-species counts, and record the citation (TB-Science Science/Ecology; task type EXTRACT)"
+description = "Audit a real Snapshot Kgalagadi camera-trap corpus: rebuild station effort, independent detections under a thirty minute rule, pooled relative abundance, and a bias-corrected Chao2 richness estimate with completeness (TB-Science Science/Ecology; task type REPRODUCE)"
 
 # Repository track science-ecology maps to TB-Science taxonomy domain Science, field Ecology.
 [metadata]
 domain = "Science"
 field = "Ecology"
 subfield = "camera-trap-diversity"
-tags = ["ecology", "cameratrap", "extraction", "published-literature", "biodiversity", "richness-estimation", "chao1", "sampling-completeness"]
-expert_time_estimate_hours = 3.0
-relevant_experience = "reading detection tables in published camera-trap studies and applying rare-species richness estimators"
+tags = ["ecology", "cameratrap", "snapshot-safari", "detection-history", "relative-abundance", "chao2", "sampling-completeness"]
+expert_time_estimate_hours = 4.0
+relevant_experience = "camera-trap data reduction and species richness estimation in wildlife monitoring"
 
 [verifier]
 timeout_sec = 1800

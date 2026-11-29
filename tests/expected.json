@@ -1,120 +1,486 @@
 {
-  "altitude_diversity": [
+  "station_effort": [
     {
-      "altitude_zone": "low",
-      "cameras": "16",
-      "shannon_weiner": "1.610",
-      "pielou": "0.594",
-      "simpson": "0.309"
+      "station": "A03",
+      "trap_days": "44.732",
+      "images": "22"
     },
     {
-      "altitude_zone": "mid",
-      "cameras": "16",
-      "shannon_weiner": "1.687",
-      "pielou": "0.639",
-      "simpson": "0.259"
+      "station": "A07",
+      "trap_days": "44.037",
+      "images": "176"
+    },
+    {
+      "station": "A10",
+      "trap_days": "41.257",
+      "images": "27"
+    },
+    {
+      "station": "A11",
+      "trap_days": "44.794",
+      "images": "280"
+    },
+    {
+      "station": "B01",
+      "trap_days": "41.619",
+      "images": "97"
+    },
+    {
+      "station": "B03",
+      "trap_days": "38.833",
+      "images": "55"
+    },
+    {
+      "station": "B07",
+      "trap_days": "44.004",
+      "images": "234"
+    },
+    {
+      "station": "B08",
+      "trap_days": "44.436",
+      "images": "107"
     }
   ],
-  "species_detections": [
+  "independent_detections": [
     {
-      "species": "lepus_sinensis",
-      "independent_photos": "24"
+      "station": "A03",
+      "species": "birdofprey",
+      "detections": "1"
     },
     {
-      "species": "martes_flavigula",
-      "independent_photos": "49"
+      "station": "A03",
+      "species": "duikercommongrey",
+      "detections": "2"
     },
     {
-      "species": "mustela_sibirica",
-      "independent_photos": "4"
+      "station": "A03",
+      "species": "gemsbokoryx",
+      "detections": "3"
     },
     {
-      "species": "meles_meles",
-      "independent_photos": "6"
+      "station": "A07",
+      "species": "birdother",
+      "detections": "4"
     },
     {
-      "species": "arctonyx_collaris",
-      "independent_photos": "377"
+      "station": "A07",
+      "species": "catafricanwild",
+      "detections": "1"
     },
     {
-      "species": "paguma_larvata",
-      "independent_photos": "515"
+      "station": "A07",
+      "species": "foxbateared",
+      "detections": "1"
     },
     {
-      "species": "urva_urva",
-      "independent_photos": "19"
+      "station": "A07",
+      "species": "foxcape",
+      "detections": "8"
     },
     {
-      "species": "sus_scrofa",
-      "independent_photos": "1420"
+      "station": "A07",
+      "species": "gemsbokoryx",
+      "detections": "4"
     },
     {
-      "species": "muntiacus_reevesi",
-      "independent_photos": "3480"
+      "station": "A07",
+      "species": "honeybadger",
+      "detections": "1"
     },
     {
-      "species": "muntiacus_crinifrons",
-      "independent_photos": "318"
+      "station": "A07",
+      "species": "jackalblackbacked",
+      "detections": "3"
     },
     {
-      "species": "capricornis_sumatraensis",
-      "independent_photos": "113"
+      "station": "A07",
+      "species": "meerkatsuricate",
+      "detections": "1"
     },
     {
-      "species": "macaca_mulatta",
-      "independent_photos": "5"
+      "station": "A07",
+      "species": "steenbok",
+      "detections": "1"
     },
     {
-      "species": "macaca_thibetana",
-      "independent_photos": "797"
+      "station": "A07",
+      "species": "wildebeestblue",
+      "detections": "2"
     },
     {
-      "species": "callosciurus_erythraeus",
-      "independent_photos": "1"
+      "station": "A10",
+      "species": "duikercommongrey",
+      "detections": "2"
     },
     {
-      "species": "hystrix_brachyura",
-      "independent_photos": "497"
+      "station": "A10",
+      "species": "foxcape",
+      "detections": "1"
+    },
+    {
+      "station": "A10",
+      "species": "hyenabrown",
+      "detections": "1"
+    },
+    {
+      "station": "A10",
+      "species": "jackalblackbacked",
+      "detections": "2"
+    },
+    {
+      "station": "A10",
+      "species": "kudu",
+      "detections": "1"
+    },
+    {
+      "station": "A10",
+      "species": "secretarybird",
+      "detections": "1"
+    },
+    {
+      "station": "A10",
+      "species": "steenbok",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "birdother",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "bustardkori",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "caracal",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "duikercommongrey",
+      "detections": "2"
+    },
+    {
+      "station": "A11",
+      "species": "foxcape",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "gemsbokoryx",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "honeybadger",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "hyenabrown",
+      "detections": "3"
+    },
+    {
+      "station": "A11",
+      "species": "jackalblackbacked",
+      "detections": "3"
+    },
+    {
+      "station": "A11",
+      "species": "leopard",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "porcupine",
+      "detections": "1"
+    },
+    {
+      "station": "A11",
+      "species": "steenbok",
+      "detections": "8"
+    },
+    {
+      "station": "B01",
+      "species": "birdother",
+      "detections": "4"
+    },
+    {
+      "station": "B01",
+      "species": "caracal",
+      "detections": "2"
+    },
+    {
+      "station": "B01",
+      "species": "catafricanwild",
+      "detections": "6"
+    },
+    {
+      "station": "B01",
+      "species": "foxcape",
+      "detections": "2"
+    },
+    {
+      "station": "B01",
+      "species": "gemsbokoryx",
+      "detections": "5"
+    },
+    {
+      "station": "B01",
+      "species": "hyenabrown",
+      "detections": "1"
+    },
+    {
+      "station": "B01",
+      "species": "jackalblackbacked",
+      "detections": "2"
+    },
+    {
+      "station": "B01",
+      "species": "ostrich",
+      "detections": "1"
+    },
+    {
+      "station": "B01",
+      "species": "porcupine",
+      "detections": "1"
+    },
+    {
+      "station": "B01",
+      "species": "steenbok",
+      "detections": "5"
+    },
+    {
+      "station": "B03",
+      "species": "aardvarkantbear",
+      "detections": "1"
+    },
+    {
+      "station": "B03",
+      "species": "gemsbokoryx",
+      "detections": "2"
+    },
+    {
+      "station": "B03",
+      "species": "jackalblackbacked",
+      "detections": "3"
+    },
+    {
+      "station": "B03",
+      "species": "ostrich",
+      "detections": "1"
+    },
+    {
+      "station": "B03",
+      "species": "steenbok",
+      "detections": "3"
+    },
+    {
+      "station": "B07",
+      "species": "birdofprey",
+      "detections": "1"
+    },
+    {
+      "station": "B07",
+      "species": "birdother",
+      "detections": "20"
+    },
+    {
+      "station": "B07",
+      "species": "bustardkori",
+      "detections": "4"
+    },
+    {
+      "station": "B07",
+      "species": "duikercommongrey",
+      "detections": "1"
+    },
+    {
+      "station": "B07",
+      "species": "foxcape",
+      "detections": "1"
+    },
+    {
+      "station": "B07",
+      "species": "gemsbokoryx",
+      "detections": "1"
+    },
+    {
+      "station": "B07",
+      "species": "jackalblackbacked",
+      "detections": "8"
+    },
+    {
+      "station": "B07",
+      "species": "steenbok",
+      "detections": "3"
+    },
+    {
+      "station": "B08",
+      "species": "bustardkori",
+      "detections": "1"
+    },
+    {
+      "station": "B08",
+      "species": "catafricanwild",
+      "detections": "1"
+    },
+    {
+      "station": "B08",
+      "species": "jackalblackbacked",
+      "detections": "2"
+    }
+  ],
+  "relative_abundance": [
+    {
+      "species": "aardvarkantbear",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "birdofprey",
+      "detections": "2",
+      "trap_days": "343.712",
+      "rai": "0.582"
+    },
+    {
+      "species": "birdother",
+      "detections": "29",
+      "trap_days": "343.712",
+      "rai": "8.437"
+    },
+    {
+      "species": "bustardkori",
+      "detections": "6",
+      "trap_days": "343.712",
+      "rai": "1.746"
+    },
+    {
+      "species": "caracal",
+      "detections": "3",
+      "trap_days": "343.712",
+      "rai": "0.873"
+    },
+    {
+      "species": "catafricanwild",
+      "detections": "8",
+      "trap_days": "343.712",
+      "rai": "2.328"
+    },
+    {
+      "species": "duikercommongrey",
+      "detections": "7",
+      "trap_days": "343.712",
+      "rai": "2.037"
+    },
+    {
+      "species": "foxbateared",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "foxcape",
+      "detections": "13",
+      "trap_days": "343.712",
+      "rai": "3.782"
+    },
+    {
+      "species": "gemsbokoryx",
+      "detections": "16",
+      "trap_days": "343.712",
+      "rai": "4.655"
+    },
+    {
+      "species": "honeybadger",
+      "detections": "2",
+      "trap_days": "343.712",
+      "rai": "0.582"
+    },
+    {
+      "species": "hyenabrown",
+      "detections": "5",
+      "trap_days": "343.712",
+      "rai": "1.455"
+    },
+    {
+      "species": "jackalblackbacked",
+      "detections": "23",
+      "trap_days": "343.712",
+      "rai": "6.692"
+    },
+    {
+      "species": "kudu",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "leopard",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "meerkatsuricate",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "ostrich",
+      "detections": "2",
+      "trap_days": "343.712",
+      "rai": "0.582"
+    },
+    {
+      "species": "porcupine",
+      "detections": "2",
+      "trap_days": "343.712",
+      "rai": "0.582"
+    },
+    {
+      "species": "secretarybird",
+      "detections": "1",
+      "trap_days": "343.712",
+      "rai": "0.291"
+    },
+    {
+      "species": "steenbok",
+      "detections": "21",
+      "trap_days": "343.712",
+      "rai": "6.110"
+    },
+    {
+      "species": "wildebeestblue",
+      "detections": "2",
+      "trap_days": "343.712",
+      "rai": "0.582"
     }
   ],
   "richness_estimate": [
     {
-      "metric": "species_richness",
-      "value": "15"
+      "metric": "observed_richness",
+      "value": "21"
     },
     {
       "metric": "singletons",
-      "value": "1"
+      "value": "7"
     },
     {
       "metric": "doubletons",
-      "value": "0"
+      "value": "5"
     },
     {
-      "metric": "chao1_richness",
-      "value": "15.000"
+      "metric": "chao2_richness",
+      "value": "24.500"
     },
     {
-      "metric": "sampling_completeness",
-      "value": "1.000"
-    }
-  ],
-  "source_citation": [
-    {
-      "field": "title",
-      "value": "Camera trap survey of mammal diversity and activity rhythms of threatened species in a subtropical forest of Huangshan Mountain, China"
-    },
-    {
-      "field": "doi",
-      "value": "10.3897/BDJ.14.e184017"
-    },
-    {
-      "field": "year",
-      "value": "2026"
-    },
-    {
-      "field": "journal",
-      "value": "Biodiversity Data Journal"
+      "metric": "completeness",
+      "value": "0.857"
     }
   ]
 }

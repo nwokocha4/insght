@@ -1,23 +1,23 @@
-# Camera-Trap Diversity Audit
+# Kgalagadi Camera-Trap Audit
 
-Taxonomy: TB-Science domain `Science`, field `Ecology`; repository track `science-ecology` (camera-trap biodiversity monitoring). Task type: `EXTRACT`.
+Taxonomy: TB-Science domain `Science`, field `Ecology`; repository track `science-ecology` (camera-trap biodiversity monitoring). Task type: `REPRODUCE`.
 
-Literature audit brief. The agent receives one real, open-access data paper as a PDF and must recover its reported tables, then derive a richness estimate from the detection counts the paper reports. The task does not train or run a classifier; the numbers come from the published data, and the richness figures follow from its rare-species frequencies.
+Camera-trap data-reduction and diversity-estimation brief. The agent receives a real, published camera-trap image corpus with its sequence annotations and must rebuild station effort, independent detections under the standard thirty minute rule, pooled relative abundance, and a bias-corrected incidence-based Chao2 richness estimate with sampling completeness. No model is trained and no network is used.
 
 ## Source
 
-Zhao W, Li M-M, Yan X-R, Zhang Z, Chen X-C, Chang Z-Q, Chen J-L, Ma J-J, Xu Z-P, Chen J-M, Lee PS, Zhang F (2026). “Camera trap survey of mammal diversity and activity rhythms of threatened species in a subtropical forest of Huangshan Mountain, China.” *Biodiversity Data Journal* 14: e184017. DOI `10.3897/BDJ.14.e184017`. CC BY 4.0.
+Snapshot Safari, Snapshot Kgalagadi, version 1.0 (2019). Labeled Information Library of Alexandria: Biology and Conservation, https://lila.science/datasets/snapshot-kgalagadi . Licence CDLA-Permissive-1.0.
 
-The canonical PDF is kept in `authoring/evidence/` and copied into both the task image (`environment/data/reference/`) and the verifier image (`tests/reference/`) so the run is fully offline. No author-written method note or synthetic calibration sheet is shipped.
+The corpus ships in `environment/data/reference/kga/` and is copied into `tests/reference/kga/` for the separate verifier. It contains eight stations (A03, A07, A10, A11, B01, B03, B07, B08) with every frame that has a public photograph, the original sequence identifiers, capture times and taxon labels, and a licence notice.
 
 ## Difficulty
 
-The paper embeds its numbers in two dense tables. Table 2 reports altitude-stratified Shannon-Weiner, Pielou, and Simpson values that differ by only a few hundredths between zones, so an agent must locate the correct row and preserve the printed precision. Table 1 splits scientific names, common names, IUCN codes, and counts across wrapped lines and across a page break, and its counts carry thousands separators; the whole table has to be lifted correctly before any estimate can be trusted. The richness estimate turns on the rare-species frequencies: with one singleton and no doubletons, the uncorrected Chao1 form divides by zero and only the bias-corrected form applies, which yields an estimate equal to the observed richness and a completeness of 1.000 that matches the paper's rarefaction claim. The citation fields require reading the first page rather than guessing a DOI or journal from the topic.
+The photographs are real and the annotations are the dataset's own sequence-level labels, so the work is the reduction that camera-trap ecologists actually do. Frames must be collapsed into sequences before anything is counted, and the thirty minute rule has to be applied to the sequence start times per station and species; counting frames, or counting sequences without the gap rule, changes every abundance figure. Effort comes from the capture span of each station rather than from the nominal deployment length, and the pooled relative abundance divides by the sum over stations. The richness estimate then depends on incidence rather than abundance, so species recorded at one or two stations drive the Chao2 correction, and the completeness follows from it. A single off by one in the gap rule or the span moves graded values past tolerance.
 
 ## Reference solution
 
-`solution/solve.py` uses `pypdf` to extract text from the shipped PDF, parses the Table 1 status, count, and RAI tails against the canonical species order and cross-checks their sum against the 7,625 detections stated in the abstract, computes singletons, doubletons, the bias-corrected Chao1 estimate, and completeness, applies anchored patterns to the Table 2 rows, reads the DOI, year, and title from the cover page, and writes the four required CSVs. `solution/solve.sh` stages the reference and smoke-runs it against the staged paper.
+`solution/solve.py` reads `annotations.csv`, groups frames by station and sequence, sets each sequence's time to its earliest frame, splits each station and species run where the gap exceeds thirty minutes, computes station spans from the earliest and latest capture times, pools detections over the summed span for relative abundance, and computes the bias-corrected Chao2 estimate from station incidence. `solution/solve.sh` stages the corpus and smoke-runs the analysis.
 
 ## Verification
 
-`tests/conftest.py` stages the paper under `/app/data/reference/`, runs the submitted `/app/solve.py` as an unprivileged user, and loads the four output tables. `tests/test_outputs.py` checks headers, exact keys, decimal values within `0.0001`, and exact citation strings. `tests/expected.json` holds the transcribed values and the derived richness figures. `tests/test.sh` emits CTRF and writes the reward to `/logs/verifier/reward.txt`. Reward is 1 only when every check passes.
+`tests/conftest.py` stages the corpus under `/app/data/reference/kga`, runs the submitted `/app/solve.py` as an unprivileged user, and loads the four output tables. `tests/test_outputs.py` checks headers, composite row keys, integer counts, and decimals within `0.002`. `tests/expected.json` holds the reference values. `tests/test.sh` emits CTRF and writes the reward to `/logs/verifier/reward.txt`. Reward is 1 only when every check passes.

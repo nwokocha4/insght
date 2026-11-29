@@ -1,22 +1,18 @@
 # Source provenance
 
-The graded values in `tests/expected.json` are transcribed from the following open-access article, and the richness figures are derived from the detection counts it reports. The canonical PDF is stored beside this note as `zhao2026_camera_trap_diversity.pdf` and copied verbatim into `environment/data/reference/` and `tests/reference/`.
+The corpus is a station subset of Snapshot Kgalagadi, a Snapshot Safari camera-trap programme published through LILA BC. The photographs, sequence identifiers, capture times, stations, and taxon labels all come from the published dataset; nothing was relabelled or synthesised.
 
-Zhao W, Li M-M, Yan X-R, Zhang Z, Chen X-C, Chang Z-Q, Chen J-L, Ma J-J, Xu Z-P, Chen J-M, Lee PS, Zhang F (2026). Camera trap survey of mammal diversity and activity rhythms of threatened species in a subtropical forest of Huangshan Mountain, China. *Biodiversity Data Journal* 14: e184017. DOI 10.3897/BDJ.14.e184017. Licensed CC BY 4.0.
+Dataset page: https://lila.science/datasets/snapshot-kgalagadi
 
-Graded transcriptions:
+Citation: Snapshot Safari, Snapshot Kgalagadi, version 1.0 (2019). Labeled Information Library of Alexandria: Biology and Conservation. https://lila.science/datasets/snapshot-kgalagadi
 
-- Table 2, low altitude (400–780 m): 16 cameras, Shannon-Weiner 1.610, Pielou 0.594, Simpson 0.309.
-- Table 2, mid-altitude (780–1,210 m): 16 cameras, Shannon-Weiner 1.687, Pielou 0.639, Simpson 0.259.
-- Table 1, all fifteen species and their independent photos: 24, 49, 4, 6, 377, 515, 19, 1,420, 3,480, 318, 113, 5, 797, 1, 497, in the order printed on pages 8 and 9. The sum is 7,625, which matches the independent detections stated in the abstract and Results.
-- Cover page: title, DOI, publication year 2026, journal *Biodiversity Data Journal*.
+Licence: Community Data License Agreement - Permissive, Version 1.0 (CDLA-Permissive-1.0), https://cdla.dev/permissive-1-0/ . The licence notice ships with the data in `environment/data/reference/kga/LICENCE.txt`.
 
-Derived richness figures, computed from the Table 1 counts and written to `tests/expected.json` by the reference solution:
+Retrieval:
 
-- Observed richness is 15, matching the paper.
-- Singletons, species with exactly one independent photo, number 1 (Pallas's Squirrel).
-- Doubletons number 0.
-- The bias-corrected abundance based Chao1 estimate is S + f1(f1 - 1) / (2(f2 + 1)) = 15 + 0 = 15.000. The uncorrected form, S + f1^2 / (2 f2), is undefined here because f2 is zero, so the corrected form is the only applicable one.
-- Sampling completeness is observed richness divided by the estimate, 15 / 15 = 1.000, which reproduces the completeness of 1.0 the paper reports for its rarefaction curve.
+- Metadata: https://storage.googleapis.com/public-datasets-lila/snapshot-safari/KGA/SnapshotKgalagadi_S1_v1.0.json.zip
+- Images: public folder `https://storage.googleapis.com/public-datasets-lila/snapshot-safari/KGA/KGA_public/` , one object per photograph.
 
-Source PDF retrieved from the publisher at https://bdj.pensoft.net/article/184017/download/pdf/ . The article is also indexed at https://pmc.ncbi.nlm.nih.gov/articles/PMC12946825/ .
+Subset: the eight stations A03, A07, A10, A11, B01, B03, B07, B08. Every frame at those stations that has a photograph in the public image folder is included; frames without a public photograph were dropped from both the images and the annotations. Images were resized to a maximum width of 640 pixels, re-encoded as JPEG at quality 82, and collected into `images.tar`, which the environment Dockerfile extracts to `images/`. Annotations were exported to `annotations.csv` with the original labels; photographs without a published annotation carry the label of their sequence, `empty`.
+
+Verification performed in authoring: every image listed in `annotations.csv` is present on disk, the image count per station in the shipped corpus equals the count in the published records for that station, and the reference analysis in `solution/solve.py` reproduces `tests/expected.json` exactly.

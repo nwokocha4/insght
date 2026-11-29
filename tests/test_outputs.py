@@ -1,9 +1,9 @@
-"""Graded checks for the camtrap-diversity literature audit task.
+"""Graded checks for the Snapshot Kgalagadi camera-trap audit.
 
 The submitted /app/solve.py is run once as an unprivileged user against the
-staged paper. Each output table is then checked against values transcribed
-from that paper and the richness figures derived from its detection counts:
-exact keys and strings, with a 1e-4 tolerance on decimals.
+staged image corpus and annotations. Each output table is checked against the
+values the reference analysis produces: exact keys and strings, with a 2e-3
+tolerance on decimals.
 """
 import csv
 import json
@@ -13,24 +13,24 @@ import pytest
 
 from conftest import OUTPUT_DIR, run_solution
 
-TOL = 1e-4
+TOL = 2e-3
 TABLES = {
-    "altitude_diversity": ["altitude_zone", "cameras", "shannon_weiner", "pielou", "simpson"],
-    "species_detections": ["species", "independent_photos"],
+    "station_effort": ["station", "trap_days", "images"],
+    "independent_detections": ["station", "species", "detections"],
+    "relative_abundance": ["species", "detections", "trap_days", "rai"],
     "richness_estimate": ["metric", "value"],
-    "source_citation": ["field", "value"],
 }
 NUMERIC = {
-    "altitude_diversity": {"cameras", "shannon_weiner", "pielou", "simpson"},
-    "species_detections": {"independent_photos"},
+    "station_effort": {"trap_days", "images"},
+    "independent_detections": {"detections"},
+    "relative_abundance": {"detections", "trap_days", "rai"},
     "richness_estimate": {"value"},
-    "source_citation": set(),
 }
 KEYS = {
-    "altitude_diversity": "altitude_zone",
-    "species_detections": "species",
-    "richness_estimate": "metric",
-    "source_citation": "field",
+    "station_effort": ["station"],
+    "independent_detections": ["station", "species"],
+    "relative_abundance": ["species"],
+    "richness_estimate": ["metric"],
 }
 
 
@@ -55,15 +55,19 @@ def outputs():
     return loaded
 
 
+def row_key(row, columns):
+    return tuple(row.get(col, "") for col in columns)
+
+
 def check_rows(name, got, want):
-    key = KEYS[name]
+    columns = KEYS[name]
     numeric = NUMERIC[name]
-    exp = {row[key]: row for row in want}
+    exp = {row_key(row, columns): row for row in want}
     seen = set()
     for row in got:
-        k = row.get(key, "")
-        assert k in exp, "%s has unknown key %r" % (name, k)
-        assert k not in seen, "%s has duplicate key %r" % (name, k)
+        k = row_key(row, columns)
+        assert k in exp, "%s has unknown key %r" % (name, (k,))
+        assert k not in seen, "%s has duplicate key %r" % (name, (k,))
         seen.add(k)
         for col, expected_value in exp[k].items():
             actual = row.get(col, "")
@@ -73,25 +77,29 @@ def check_rows(name, got, want):
                 except (TypeError, ValueError):
                     ok = False
                 assert ok, "%s %s %s: got %r want %s" % (
-                    name, k, col, actual, expected_value)
+                    name, (k,), col, actual, expected_value)
             else:
                 assert actual == expected_value, "%s %s %s: got %r want %r" % (
-                    name, k, col, actual, expected_value)
+                    name, (k,), col, actual, expected_value)
     assert seen == set(exp), "%s missing keys %r" % (
         name, sorted(set(exp) - seen))
 
 
-def test_altitude_diversity(outputs, expected):
-    check_rows("altitude_diversity", outputs["altitude_diversity"], expected["altitude_diversity"])
+def test_station_effort(outputs, expected):
+    check_rows("station_effort", outputs["station_effort"], expected["station_effort"])
 
 
-def test_species_detections(outputs, expected):
-    check_rows("species_detections", outputs["species_detections"], expected["species_detections"])
+def test_independent_detections(outputs, expected):
+    check_rows(
+        "independent_detections",
+        outputs["independent_detections"],
+        expected["independent_detections"],
+    )
+
+
+def test_relative_abundance(outputs, expected):
+    check_rows("relative_abundance", outputs["relative_abundance"], expected["relative_abundance"])
 
 
 def test_richness_estimate(outputs, expected):
     check_rows("richness_estimate", outputs["richness_estimate"], expected["richness_estimate"])
-
-
-def test_source_citation(outputs, expected):
-    check_rows("source_citation", outputs["source_citation"], expected["source_citation"])

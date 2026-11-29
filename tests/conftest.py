@@ -1,8 +1,9 @@
-"""Shared fixtures for the camtrap-diversity literature-extraction verifier.
+"""Shared fixtures for the camera-trap audit verifier.
 
-The published PDF is staged from the verifier image into /app/data/reference,
-the submitted /app/solve.py is run as an unprivileged user, and the four
-output tables are read from /app/output. No model or network is involved.
+The published image corpus and its annotations are staged from the verifier
+image into /app/data/reference/kga, the submitted /app/solve.py is run as an
+unprivileged user, and the four output tables are read from /app/output. No
+model or network is involved.
 """
 import os
 import shutil
@@ -12,12 +13,12 @@ import sys
 import pytest
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
-REFERENCE_DIR = os.path.join(TESTS_DIR, "reference")
-PAPER_NAME = "zhao2026_camera_trap_diversity.pdf"
+REFERENCE_DIR = os.path.join(TESTS_DIR, "reference", "kga")
+DATASET_NAME = "kga"
 
 APP_DIR = "/app"
 DATA_DIR = os.path.join(APP_DIR, "data")
-STAGED_REFERENCE = os.path.join(DATA_DIR, "reference")
+STAGED_REFERENCE = os.path.join(DATA_DIR, "reference", DATASET_NAME)
 OUTPUT_DIR = os.path.join(APP_DIR, "output")
 SOLVE = os.path.join(APP_DIR, "solve.py")
 TIME_LIMIT = 600
@@ -41,11 +42,10 @@ def _drop_privileges():
 
 @pytest.fixture(scope="session", autouse=True)
 def stage_environment():
-    os.makedirs(STAGED_REFERENCE, exist_ok=True)
-    shutil.copyfile(
-        os.path.join(REFERENCE_DIR, PAPER_NAME),
-        os.path.join(STAGED_REFERENCE, PAPER_NAME),
-    )
+    os.makedirs(os.path.dirname(STAGED_REFERENCE), exist_ok=True)
+    if os.path.isdir(STAGED_REFERENCE):
+        shutil.rmtree(STAGED_REFERENCE)
+    shutil.copytree(REFERENCE_DIR, STAGED_REFERENCE)
     if os.path.isdir(OUTPUT_DIR):
         shutil.rmtree(OUTPUT_DIR)
     os.makedirs(OUTPUT_DIR, exist_ok=True)

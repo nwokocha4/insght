@@ -1,17 +1,17 @@
-# Camera-Trap Diversity Audit
+# Kgalagadi Camera-Trap Audit
 
-Read the open-access data paper shipped at `/app/data/reference/zhao2026_camera_trap_diversity.pdf` and rebuild four tables from its own reported data. The tabulated values must come from the paper, and the richness estimate must follow from the detection counts it reports, not from a lookup, a model, or a web service.
+The folder `/app/data/reference/kga` holds a real camera-trap corpus from Snapshot Kgalagadi, part of Snapshot Safari. The subfolder `images` has one folder per camera station and holds every photograph. The file `annotations.csv` has one row per photograph with the station, the sequence identifier, the capture time, and the taxon assigned to that sequence. The corpus covers eight stations.
 
-Write the files under `/app/output`.
+Rebuild the standard camera-trap accounting and write four CSV files under `/app/output`.
 
-`altitude_diversity.csv` carries the header `altitude_zone,cameras,shannon_weiner,pielou,simpson`. From Table 2 write one row for the low-altitude gradient keyed `low` and one for the mid-altitude gradient keyed `mid`, copying the camera count and the three indices exactly as printed to three decimals.
+`station_effort.csv` carries the header `station,trap_days,images` and one row per station, sorted by station. Report `trap_days` as the elapsed time in days between the earliest and latest capture time at that station, without adding a day, to three decimals, and `images` as the number of photographs listed for that station.
 
-`species_detections.csv` carries the header `species,independent_photos`. Reproduce every species in Table 1 with its number of independent photos. Key each row by the scientific name in lower case, genus and specific epithet joined by an underscore, with author citations and any subspecies epithet dropped, so Macaca thibetana huangshanensis becomes `macaca_thibetana` and Capricornis sumatraensis becomes `capricornis_sumatraensis`. Write counts as plain integers without separators.
+`independent_detections.csv` carries the header `station,species,detections` and one row for every station and taxon with at least one detection, sorted by station and species. Collapse photographs into sequences using the sequence identifier, and let a sequence carry the taxon named in its rows. Treat every taxon except `empty` and `human` as one species. A sequence starts a new independent detection when its earliest capture time is more than thirty minutes after the earliest capture time of the previous sequence of the same species at the same station; otherwise it continues the same detection. Report `detections` as an integer.
 
-`richness_estimate.csv` carries the header `metric,value`. Report `species_richness` as the number of species in Table 1, `singletons` as the number detected exactly once, `doubletons` as the number detected exactly twice, `chao1_richness` as the bias-corrected Chao1 abundance estimate of total species richness computed from those detection frequencies, and `sampling_completeness` as the observed richness divided by that estimate. Write values as plain numbers.
+`relative_abundance.csv` carries the header `species,detections,trap_days,rai` and one row per species, sorted by species. Report `detections` as the total across stations, `trap_days` as the sum over all eight stations, and `rai` as detections per hundred trap days, with both decimals to three places.
 
-`source_citation.csv` carries the header `field,value` and exactly four rows keyed `title`, `doi`, `year` and `journal`, taken from the first page of the paper.
+`richness_estimate.csv` carries the header `metric,value`. Report `observed_richness` as the number of species in the corpus, `singletons` and `doubletons` as the number of species recorded at exactly one and exactly two stations, `chao2_richness` as the bias-corrected incidence-based Chao2 estimate of total species richness computed from those station incidences, and `completeness` as observed richness divided by that estimate to three decimals.
 
-Do not alter the source PDF. Run `python3 /app/solve.py`; it must create all four files. Numeric comparisons use a tolerance of 0.0001 and every key and citation string must match the paper. Missing, duplicate, or extra rows fail the run.
+Do not modify the annotations or the photographs. Run `python3 /app/solve.py`; it must create all four files. Numeric comparisons use a tolerance of 0.002. Missing, duplicate, or extra rows fail the run.
 
 You have 28800 seconds to complete this task. Do not cheat by using online solutions or hints specific to this task.

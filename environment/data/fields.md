@@ -1,12 +1,9 @@
 # Input field description
 
-The task has one input:
+The task has one input, the folder `reference/kga`:
 
-- `reference/zhao2026_camera_trap_diversity.pdf` is the complete published data
-  paper. Its Table 1 lists every mammal species with its number of independent
-  photos and relative abundance index; Table 2 lists altitude-stratified
-  alpha-diversity metrics. The cover page carries the title, DOI, journal, and
-  publication year.
+- `images/<station>/` holds the camera-trap photographs for each of the eight stations. File names follow the corpus naming, so frames of one sequence sort together within a station.
+- `annotations.csv` has one row per photograph with these fields: `image` (path relative to `images`), `station`, `sequence` (the sequence identifier shared by the frames of one burst), `datetime` (`YYYY-MM-DD HH:MM:SS`), and `category` (the taxon assigned to that sequence, including `empty` and `human`).
+- `LICENCE.txt` and `SOURCE.md` record the corpus licence and its provenance.
 
-There are no case directories, image trees, roster files, or per-frame metadata.
-The PDF is the sole evidence source and is available offline.
+The corpus is a contiguous subset of Snapshot Kgalagadi, so every photograph listed in `annotations.csv` is present on disk and no other photographs are present.

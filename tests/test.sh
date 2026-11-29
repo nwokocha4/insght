@@ -1,5 +1,5 @@
 #!/bin/sh
-# Verifier entrypoint: run the graded extraction checks and emit CTRF.
+# Verifier entrypoint: run the graded camera-trap audit checks and emit CTRF.
 # The harness reads the verdict from /logs/verifier/reward.txt, so it must be
 # written on every path: 1 only when every table passes, else 0.
 set -e
